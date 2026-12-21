@@ -408,8 +408,8 @@ export const profiles: Record<Locale, ProfileContent> = {
           "I build software and security infrastructure with IMHTP and Produce. I’m also working on my thesis with Inria as part of my MSc in Cybersecurity.",
       },
       library: {
-        title: "What I’m learning",
-        intro: "Concepts I write down as I study them, in the language I wrote them in.",
+        title: "Notes",
+        intro: "A place for my thoughts.",
         action: "All notes",
       },
       aboutTitle: "About me",
@@ -983,8 +983,8 @@ export const profiles: Record<Locale, ProfileContent> = {
           "Sviluppo software e progetto infrastrutture di sicurezza con IMHTP e Produce. Con Inria sto lavorando alla tesi per la laurea magistrale in Cybersecurity.",
       },
       library: {
-        title: "Quello che imparo",
-        intro: "I concetti che annoto mentre studio, nella lingua in cui li ho scritti.",
+        title: "Note",
+        intro: "Un posto per i miei pensieri.",
         action: "Tutte le note",
       },
       aboutTitle: "Chi sono",

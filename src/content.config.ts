@@ -8,9 +8,7 @@ const notes = defineCollection({
   loader: glob({ base: './src/content/notes', pattern: '**/*.md', }),
   schema: z.object({
     title: z.string(),
-    description: z.string(),
     pubDate: z.date(),
-    tags: z.array(z.string()).default([]),
     lang: z.enum(['en', 'it']).default('en'),
   }),
 });

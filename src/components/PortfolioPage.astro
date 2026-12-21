@@ -121,7 +121,6 @@ const notes = (await getCollection("notes")).sort(
     {notes.slice(0, 4).map((note) => (
       <li>
         <a href={`/notes/${note.id}`} lang={note.data.lang === locale ? undefined : note.data.lang}>{note.data.title}</a>
-        <span class="entry-detail">{note.data.description}</span>
         <time class="data" datetime={note.data.pubDate.toISOString().slice(0, 10)}>{dateFormatter.format(note.data.pubDate)}</time>
       </li>
     ))}
@@ -452,12 +451,6 @@ const notes = (await getCollection("notes")).sort(
     text-underline-offset: 0.2em;
   }
 
-  .entry-detail {
-    grid-row: 2;
-    color: var(--muted);
-    text-wrap: pretty;
-  }
-
   .library time {
     color: var(--subtle);
     text-align: right;
@@ -602,10 +595,6 @@ const notes = (await getCollection("notes")).sort(
 
     .library li {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .entry-detail {
-      grid-row: auto;
     }
 
     .library time {

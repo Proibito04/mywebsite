@@ -1,35 +1,35 @@
 ---
-import BaseLayout from './BaseLayout.astro';
-import TableOfContents from '../components/TableOfContents.astro';
-import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry } from "astro:content";
+import { profiles } from "../data/profile";
+import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
-  frontmatter: any;
-  headings?: MarkdownHeading[];
+  note: CollectionEntry<"notes">["data"];
 }
 
-const { frontmatter, headings } = Astro.props;
-const locale = frontmatter.lang === "it" ? "it" : "en";
+const { title, pubDate, lang } = Astro.props.note;
+const dateFormatter = new Intl.DateTimeFormat(lang === "it" ? "it-IT" : "en-GB", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
+const byline = lang === "it" ? "una nota di Edoardo Balzano" : "a note by Edoardo Balzano";
 ---
 
 <BaseLayout
-  title={frontmatter.name || frontmatter.title}
-  description={frontmatter.description}
-  locale={locale}
-  parent={{ name: "Cybersecurity Notes", path: "/notes" }}
+  title={title}
+  description={`${title}, ${byline}.`}
+  locale={lang}
+  parent={{ name: profiles[lang].landing.library.title, path: "/notes" }}
 >
   <div class="content-shell">
-    <div class="flex flex-col lg:flex-row gap-8 items-start">
-      <article class="prose max-w-none flex-grow reader-card note-reader">
-        <header class="writeup-head">
-          <h1>{frontmatter.name || frontmatter.title}</h1>
-          <div class="note-meta data">
-            <span>{new Date(frontmatter.created || frontmatter.pubDate).toLocaleDateString()}</span>
-          </div>
-        </header>
-        <slot />
-      </article>
-      {headings && headings.length > 0 && <TableOfContents headings={headings} />}
-    </div>
+    <article class="prose max-w-none reader-card note-reader">
+      <header class="writeup-head">
+        <h1>{title}</h1>
+        <div class="note-meta data">
+          <time datetime={pubDate.toISOString().slice(0, 10)}>{dateFormatter.format(pubDate)}</time>
+        </div>
+      </header>
+      <slot />
+    </article>
   </div>
 </BaseLayout>
