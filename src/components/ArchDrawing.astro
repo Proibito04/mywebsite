@@ -48,18 +48,18 @@ const pier = (left: number) =>
   `M${left} ${springing}V${ground}M${left + outer - inner} ${springing}V${ground}M${left - 10} ${springing}H${left + outer - inner + 10}`;
 ---
 
-<svg class="arch" viewBox="46 44 548 516" role="img" aria-label={title} fill="none" stroke="currentColor">
+<svg class="arch arch-drawing" viewBox="46 44 548 516" role="img" aria-label={title} fill="none" stroke="currentColor">
   <path d={`M${cx - outer} ${springing}A${outer} ${outer} 0 0 1 ${cx + outer} ${springing}`} />
   <path d={`M${cx - inner} ${springing}A${inner} ${inner} 0 0 1 ${cx + inner} ${springing}`} />
   <path d={joints} />
   <path d={pier(cx - outer) + pier(cx + inner)} />
   <g class="load">
-    {loads.map(({ x, tip, top }) => (
-      <path d={`M${x} ${top}V${tip}M${x - 5} ${tip - 9}L${x} ${tip}L${x + 5} ${tip - 9}`} />
+    {loads.map(({ x, tip, top }, i) => (
+      <path style={`--i: ${i}`} d={`M${x} ${top}V${tip}M${x - 5} ${tip - 9}L${x} ${tip}L${x + 5} ${tip - 9}`} />
     ))}
   </g>
-  <path class="thrust" d={thrust} />
-  {hinges.map(([x, y]) => <circle class="hinge" cx={x} cy={y} r="5.5" />)}
+  <path class="thrust" d={thrust} pathLength="1" />
+  {hinges.map(([x, y], i) => <circle class="hinge" style={`--i: ${i}`} cx={x} cy={y} r="5.5" />)}
 </svg>
 
 <style>
@@ -84,5 +84,49 @@ const pier = (left: number) =>
     fill: var(--wall);
     stroke: var(--ottone);
     stroke-width: 2;
+  }
+
+  /* The load comes down, the thrust bends to meet it, and each hinge opens in turn */
+  .reveal-draw:not(.is-seen) :is(.load path, .thrust, .hinge) {
+    opacity: 0;
+  }
+
+  .is-seen .load path {
+    animation: load-lands 520ms calc(150ms + var(--i) * 45ms) cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+
+  .is-seen .thrust {
+    stroke-dasharray: 1;
+    animation: thrust-bends 1300ms 600ms cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+
+  .is-seen .hinge {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hinge-opens 320ms calc(650ms + var(--i) * 380ms) cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+
+  @keyframes load-lands {
+    from {
+      opacity: 0;
+      transform: translateY(-22px);
+    }
+  }
+
+  @keyframes thrust-bends {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes hinge-opens {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
   }
 </style>

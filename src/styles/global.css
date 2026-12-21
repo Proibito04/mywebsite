@@ -270,6 +270,23 @@ code {
   text-decoration: underline;
 }
 
+/* Arrows lean the way they point */
+.text-link svg {
+  transition: translate 220ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+.text-link:hover .lucide-arrow-right {
+  translate: 0.25rem 0;
+}
+
+.text-link:hover .lucide-arrow-down {
+  translate: 0 0.2rem;
+}
+
+.text-link:hover .lucide-arrow-up-right {
+  translate: 0.15rem -0.15rem;
+}
+
 .data {
   font-family: var(--font-mono);
   font-size: 0.875rem;
@@ -388,7 +405,8 @@ code {
 }
 
 .nav-icon,
-.nav-label-short {
+.nav-label-short,
+.nav-home {
   display: none;
 }
 
@@ -543,6 +561,58 @@ code {
     display: none;
   }
 
+  .nav-icon {
+    transition: scale 180ms cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  .nav-links a:active .nav-icon {
+    scale: 0.84;
+  }
+
+  /* Home: a doorway in the middle, taller than the bar */
+  .nav-links .nav-home {
+    display: block;
+  }
+
+  .nav-links .nav-home a,
+  .nav-links .nav-home a:hover {
+    isolation: isolate;
+    padding-bottom: 0.5rem;
+    color: var(--bosco);
+    font-weight: 600;
+  }
+
+  .nav-home .nav-icon {
+    width: 1.625rem;
+    height: 1.625rem;
+  }
+
+  .nav-home a::before {
+    position: absolute;
+    z-index: -1;
+    top: -1.25rem;
+    right: 0;
+    bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+    left: 0;
+    width: 4.5rem;
+    margin-inline: auto;
+    border-radius: 50vw 50vw 0 0;
+    background: var(--carta);
+    /* The bar rises around the doorway, so it stands out on light pages too */
+    box-shadow: 0 0 0 0.375rem var(--wall);
+    content: "";
+    transform-origin: bottom;
+    transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  .nav-home a:active::before {
+    transform: scaleY(0.95);
+  }
+
+  .nav-links .nav-home a::after {
+    display: none;
+  }
+
   .site-footer {
     padding-bottom: var(--dock);
   }
@@ -559,11 +629,21 @@ code {
   .nav-intro .nav-icon {
     animation: dock-icon 480ms calc(1090ms + var(--i) * 45ms) cubic-bezier(0.3, 1.5, 0.5, 1) both;
   }
+
+  .nav-intro .nav-home a::before {
+    animation: dock-door 520ms 1080ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+  }
 }
 
 @keyframes dock-drop {
   from {
     transform: translateY(calc(100% - 100dvh));
+  }
+}
+
+@keyframes dock-door {
+  from {
+    transform: scaleY(0);
   }
 }
 
@@ -1191,6 +1271,116 @@ code {
   background: rgb(var(--shiki-bg));
 }
 
+/*
+ * Motion. Changing page: the new one opens through an arch while the bars stay
+ * where they are. Browsers without cross-page transitions just load the page.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-header {
+    view-transition-name: header;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 260ms;
+  }
+
+  ::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(root) {
+    animation: doorway 440ms cubic-bezier(0.3, 0.1, 0.1, 1) both;
+    mix-blend-mode: normal;
+  }
+}
+
+@media (max-width: 1060px) and (prefers-reduced-motion: no-preference) {
+  .nav-links {
+    view-transition-name: dock;
+  }
+}
+
+@keyframes doorway {
+  from {
+    clip-path: inset(46% 36% 0 36% round 50vw 50vw 0 0);
+    opacity: 0;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 0 0 0 0);
+  }
+}
+
+/* Scrolling: src/scripts/reveal.ts adds these classes to what is still off screen */
+.reveal:not(.reveal-draw) {
+  opacity: 0;
+}
+
+.reveal.is-seen {
+  opacity: 1;
+  animation: 640ms calc(var(--order, 0) * 70ms) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.reveal-rise.is-seen {
+  animation-name: reveal-rise;
+}
+
+.reveal-rule.is-seen {
+  animation-name: reveal-rule;
+  animation-duration: 760ms;
+}
+
+.reveal-door.is-seen {
+  animation-name: reveal-door;
+  animation-duration: 900ms;
+}
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+@keyframes reveal-rule {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes reveal-door {
+  from {
+    clip-path: inset(30% 22% 0 22% round 50vw 50vw 0 0);
+    opacity: 0;
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round 0 0 0 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1207,6 +1397,11 @@ code {
 }
 
 @media print {
+  .reveal {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
   @page {
     size: A4;
     margin: 10mm;

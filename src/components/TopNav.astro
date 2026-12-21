@@ -1,4 +1,5 @@
 ---
+import House from "@lucide/astro/icons/house";
 import Layers from "@lucide/astro/icons/layers";
 import Mail from "@lucide/astro/icons/mail";
 import Moon from "@lucide/astro/icons/moon";
@@ -27,15 +28,17 @@ const alternateLabel = locale === "it" ? "EN" : "IT";
 
 // One list for both layouts: a text menu at the top on wide screens,
 // an icon bar at the bottom on narrow ones. `short` is the icon bar's label.
+// Home stands in the middle of the icon bar; on wide screens the logo does that job.
 const navItems = [
   { href: `${prefix}/projects`, label: labels.projects, icon: Layers, page: true },
   { href: "/notes", label: labels.notes, icon: NotebookPen, page: true },
+  { href: home, label: labels.home, icon: House, home: true },
   { href: `${prefix}/cv`, label: labels.cv, short: labels.cvShort, icon: UserRound, page: true },
   { href: `${home}#hire`, label: labels.contact, short: labels.contactShort, icon: Mail },
 ];
 
 const isActive = (item: (typeof navItems)[number]) =>
-  item.page && (normalizedPath === item.href || normalizedPath.startsWith(`${item.href}/`));
+  normalizedPath === item.href || (item.page && normalizedPath.startsWith(`${item.href}/`));
 ---
 
 <header class="site-header" data-site-header>
@@ -49,7 +52,7 @@ const isActive = (item: (typeof navItems)[number]) =>
         navItems.map((item, index) => {
           const Icon = item.icon;
           return (
-            <li style={`--i: ${index}`}>
+            <li class:list={{ "nav-home": item.home }} style={`--i: ${index}`}>
               <a href={item.href} aria-current={isActive(item) ? "page" : undefined}>
                 <Icon class="nav-icon" size={22} stroke-width={1.75} aria-hidden="true" />
                 <span class:list={["nav-label", { "nav-label-full": item.short }]}>{item.label}</span>
