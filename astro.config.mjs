@@ -18,7 +18,11 @@ export default defineConfig({
     plugins: [tailwindcss()
     ]
   },
-  site: "https://edoardobalzano.com",
+  // The address Vercel serves. The one without www redirects here.
+  site: "https://www.edoardobalzano.com",
+  trailingSlash: "never",
+  // Fetch a page as soon as someone points at its link, so the change feels instant.
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   integrations: [mdx({
     include: ['**/*.md', '**/*.mdx'],
     extendMarkdownConfig: true,
@@ -28,5 +32,10 @@ export default defineConfig({
         dark: 'github-dark',
       },
     }
-  }), sitemap()]
+  }), sitemap({
+    i18n: {
+      defaultLocale: 'en',
+      locales: { en: 'en', it: 'it' },
+    },
+  })]
 });

@@ -290,12 +290,12 @@ export const profiles: Record<Locale, ProfileContent> = {
   en: {
     locale: "en",
     meta: {
-      homeTitle: "Infrastructure Security Portfolio",
+      homeTitle: "Edoardo Balzano, cybersecurity engineer in Turin",
       homeDescription:
-        "Portfolio of Edoardo Balzano, Computer Science graduate from the University of Turin and MSc Cybersecurity student at Politecnico di Torino, focused on infrastructure security, Docker and networking.",
-      cvTitle: "About & CV",
+        "Cybersecurity engineer in Turin. I build Linux and Docker infrastructure, test its security and write analysis tools. MSc student at Politecnico di Torino.",
+      cvTitle: "CV: cybersecurity and infrastructure",
       cvDescription:
-        "Recruiter-oriented CV for Edoardo Balzano: cybersecurity education, infrastructure projects, hands-on security practice and operational leadership.",
+        "CV of Edoardo Balzano: MSc Cybersecurity at Politecnico di Torino, infrastructure and security projects, CyberChallenge.IT 2024 finalist.",
     },
     nav: {
       home: "Home",
@@ -318,7 +318,7 @@ export const profiles: Record<Locale, ProfileContent> = {
       viewAll: "All articles",
     },
     hero: {
-      kicker: "Freelance security engineer",
+      kicker: "Cybersecurity engineer",
       title: "I build systems and put them to the test.",
       introduction:
         "I’m a cybersecurity master’s student at Politecnico di Torino. In my lab, I work with Linux, networks and containers to learn how to protect the services I run.",
@@ -443,7 +443,7 @@ export const profiles: Record<Locale, ProfileContent> = {
       contactTitle: "Open to projects and security engineering roles",
     },
     projectsPage: {
-      metaTitle: "Projects",
+      metaTitle: "Security and software projects",
       metaDescription:
         "Projects by Edoardo Balzano: Toro, a self-hosted personal assistant, CTF Hammer, an HTA and JAR analyzer, and AquaSecure.",
       intro: "The problem each project started from, how I approached it, and the code.",
@@ -865,12 +865,12 @@ export const profiles: Record<Locale, ProfileContent> = {
   it: {
     locale: "it",
     meta: {
-      homeTitle: "Portfolio di sicurezza infrastrutturale",
+      homeTitle: "Edoardo Balzano, cybersecurity engineer a Torino",
       homeDescription:
-        "Portfolio di Edoardo Balzano, laureato in Informatica all’Università di Torino e studente magistrale in Cybersecurity al Politecnico di Torino, con focus su infrastrutture, Docker e reti.",
-      cvTitle: "Profilo e CV",
+        "Cybersecurity engineer a Torino. Costruisco infrastrutture Linux e Docker, ne verifico la sicurezza e sviluppo strumenti di analisi. Studio al Politecnico.",
+      cvTitle: "CV: cybersecurity e infrastrutture",
       cvDescription:
-        "CV di Edoardo Balzano: formazione in cybersecurity, progetti infrastrutturali, pratica tecnica e responsabilità operative.",
+        "CV di Edoardo Balzano: magistrale in Cybersecurity al Politecnico di Torino, progetti di infrastrutture e sicurezza, finalista CyberChallenge.IT 2024.",
     },
     nav: {
       home: "Home",
@@ -893,7 +893,7 @@ export const profiles: Record<Locale, ProfileContent> = {
       viewAll: "Tutti gli articoli",
     },
     hero: {
-      kicker: "Security engineer freelance",
+      kicker: "Cybersecurity engineer",
       title: "Costruisco sistemi e li metto alla prova.",
       introduction:
         "Studio Cybersecurity al Politecnico di Torino. Nel mio laboratorio uso Linux, reti e container per capire come proteggere i servizi che gestisco.",
@@ -1018,7 +1018,7 @@ export const profiles: Record<Locale, ProfileContent> = {
       contactTitle: "Disponibile per progetti e ruoli di security engineering",
     },
     projectsPage: {
-      metaTitle: "Progetti",
+      metaTitle: "Progetti di sicurezza e software",
       metaDescription:
         "I progetti di Edoardo Balzano: Toro, un assistente personale self-hosted, CTF Hammer, un analizzatore di file HTA e JAR e AquaSecure.",
       intro: "Il problema da cui è partito ogni progetto, come l’ho affrontato e il codice.",

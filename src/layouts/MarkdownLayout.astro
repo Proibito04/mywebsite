@@ -16,6 +16,7 @@ const locale = frontmatter.lang === "it" ? "it" : "en";
   title={frontmatter.name || frontmatter.title}
   description={frontmatter.description}
   locale={locale}
+  parent={{ name: "Cybersecurity Notes", path: "/notes" }}
 >
   <div class="content-shell">
     <div class="flex flex-col lg:flex-row gap-8 items-start">
