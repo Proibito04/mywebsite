@@ -7,3 +7,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Local symlink to private HTB notes
+src/content/writeups
