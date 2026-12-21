@@ -86,7 +86,10 @@ const isActive = (item: (typeof navItems)[number]) =>
       const root = document.documentElement;
       const next = root.dataset.theme === "dark" ? "light" : "dark";
       root.dataset.theme = next;
-      localStorage.setItem("color-theme", next);
+      // Read by the theme script in BaseLayout.astro, which also clears it.
+      try {
+        localStorage.setItem("theme-exception", next);
+      } catch {}
     });
 
     // The header is stuck once its top strip has scrolled away.

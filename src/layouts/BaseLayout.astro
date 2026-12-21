@@ -96,10 +96,31 @@ const pageData = structuredData({
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script is:inline>
       document.documentElement.classList.add("js");
-      const savedTheme = localStorage.getItem("color-theme");
-      const preferredTheme =
-        window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      document.documentElement.dataset.theme = savedTheme || preferredTheme;
+      // The theme follows the device. The button in the header makes an exception,
+      // which lasts until the device itself changes theme.
+      {
+        const darkDevice = window.matchMedia("(prefers-color-scheme: dark)");
+        const applyTheme = () => {
+          const device = darkDevice.matches ? "dark" : "light";
+          let theme = device;
+          try {
+            // Saved for good by earlier versions, so it would hide the device's theme.
+            localStorage.removeItem("color-theme");
+            theme = localStorage.getItem("theme-exception") || device;
+            if (theme === device) localStorage.removeItem("theme-exception");
+          } catch {}
+          document.documentElement.dataset.theme = theme;
+        };
+        applyTheme();
+        darkDevice.addEventListener("change", () => {
+          try {
+            localStorage.removeItem("theme-exception");
+          } catch {}
+          applyTheme();
+        });
+        // Going back can restore a page kept from before the theme changed.
+        window.addEventListener("pageshow", (event) => event.persisted && applyTheme());
+      }
       // The mobile bar's entrance plays once per visit.
       try {
         if (!sessionStorage.getItem("nav-intro")) {

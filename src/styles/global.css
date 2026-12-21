@@ -1,6 +1,19 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* The theme set by the script in BaseLayout.astro, or the device's own without JavaScript. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
 /* Brand typefaces, SIL Open Font License 1.1. Licences sit next to the files. */
 @font-face {
   font-family: "Manrope";
@@ -88,26 +101,28 @@
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
-  --page: #041e17;
-  --surface: #072920;
-  --ink: var(--carta);
-  --muted: #b3c6b9;
-  --subtle: #9db3a5;
-  --line: rgba(182, 212, 188, 0.2);
-  --line-strong: rgba(182, 212, 188, 0.4);
-  --accent: var(--salvia);
-  --accent-soft: rgba(182, 212, 188, 0.1);
-  --band: #1d4a39;
-  --band-ink: var(--carta);
+:root {
+  @variant dark {
+    --page: #041e17;
+    --surface: #072920;
+    --ink: var(--carta);
+    --muted: #b3c6b9;
+    --subtle: #9db3a5;
+    --line: rgba(182, 212, 188, 0.2);
+    --line-strong: rgba(182, 212, 188, 0.4);
+    --accent: var(--salvia);
+    --accent-soft: rgba(182, 212, 188, 0.1);
+    --band: #1d4a39;
+    --band-ink: var(--carta);
 
-  --forest-deep: 4 30 23;
-  --forest-dark: 7 41 32;
-  --forest-muted: 43 76 64;
-  --sage-green: 182 212 188;
-  --off-white: 243 240 232;
-  --shiki-bg: 8 38 30;
-  color-scheme: dark;
+    --forest-deep: 4 30 23;
+    --forest-dark: 7 41 32;
+    --forest-muted: 43 76 64;
+    --sage-green: 182 212 188;
+    --off-white: 243 240 232;
+    --shiki-bg: 8 38 30;
+    color-scheme: dark;
+  }
 }
 
 * {
@@ -1259,12 +1274,14 @@ code {
   background-color: transparent !important;
 }
 
-[data-theme="dark"] .astro-code,
-[data-theme="dark"] .astro-code span {
-  color: var(--shiki-dark) !important;
-  font-style: var(--shiki-dark-font-style) !important;
-  font-weight: var(--shiki-dark-font-weight) !important;
-  text-decoration: var(--shiki-dark-text-decoration) !important;
+.astro-code,
+.astro-code span {
+  @variant dark {
+    color: var(--shiki-dark) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+    text-decoration: var(--shiki-dark-text-decoration) !important;
+  }
 }
 
 .bg-code {
@@ -1407,8 +1424,7 @@ code {
     margin: 10mm;
   }
 
-  :root,
-  :root[data-theme="dark"] {
+  :root {
     --page: #fff;
     --page-soft: #f4f4f1;
     --surface: #fff;
