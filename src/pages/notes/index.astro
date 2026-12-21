@@ -1,42 +1,32 @@
 ---
 import { getCollection } from "astro:content";
+import { profiles } from "../../data/profile";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
+const { title, intro } = profiles.en.landing.library;
 const notes = (await getCollection("notes")).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
+  dateStyle: "medium",
+  timeZone: "UTC",
 });
 ---
 
-<BaseLayout
-  title="Cybersecurity Notes"
-  description="Study notes on cybersecurity, systems, networks, and infrastructure."
->
-  <div class="content-shell notes-index">
+<BaseLayout title={title} description={`${intro} By Edoardo Balzano.`}>
+  <div class="content-shell">
     <header class="listing-head">
-      <h1>Cybersecurity notes</h1>
-      <p>
-        Concepts, experiments, and implementation details captured while learning.
-        Each entry stays in its original language.
-      </p>
+      <h1>{title}</h1>
+      <p>{intro}</p>
     </header>
     <div class="content-list">
       {
         notes.map((note) => (
           <a href={`/notes/${note.id}`} class="content-card">
-            <div>
-              <h2>{note.data.title}</h2>
-              <span class="language-badge">{note.data.lang}</span>
-            </div>
-            <span class="content-card-meta">{dateFormatter.format(note.data.pubDate)}</span>
-            <p>{note.data.description}</p>
-            <ul class="tags">
-              {note.data.tags.map((tag) => <li>{tag}</li>)}
-            </ul>
+            <h2 lang={note.data.lang === "en" ? undefined : note.data.lang}>{note.data.title}</h2>
+            <time class="content-card-meta" datetime={note.data.pubDate.toISOString().slice(0, 10)}>
+              {dateFormatter.format(note.data.pubDate)}
+            </time>
           </a>
         ))
       }
