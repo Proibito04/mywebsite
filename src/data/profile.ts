@@ -708,7 +708,7 @@ export const profiles: Record<Locale, ProfileContent> = {
       eyebrow: "Profile / CV",
       title: "Edoardo Balzano",
       intro:
-        "Junior Security Engineer focused on Linux, containerized infrastructure and network security, with hands-on experience building security tooling, operating self-hosted services and analyzing attack traffic.",
+        "Cybersecurity engineer focused on Linux, containerized infrastructure and network security, with hands-on experience building security tooling, operating self-hosted services and analyzing attack traffic.",
       location: "Turin, Italy · MSc Cybersecurity at Politecnico di Torino",
       print: "Print / Save as PDF",
       profileTitle: "My path into cybersecurity",
@@ -1283,7 +1283,7 @@ export const profiles: Record<Locale, ProfileContent> = {
       eyebrow: "Profilo / CV",
       title: "Edoardo Balzano",
       intro:
-        "Junior Security Engineer focalizzato su Linux, infrastrutture containerizzate e sicurezza di rete, con esperienza pratica nello sviluppo di tooling, nella gestione di servizi self-hosted e nell’analisi del traffico d’attacco.",
+        "Cybersecurity engineer focalizzato su Linux, infrastrutture containerizzate e sicurezza di rete, con esperienza pratica nello sviluppo di tooling, nella gestione di servizi self-hosted e nell’analisi del traffico d’attacco.",
       location: "Torino, Italia · Laurea magistrale in Cybersecurity al Politecnico di Torino",
       print: "Stampa / Salva come PDF",
       profileTitle: "Il mio percorso verso la cybersecurity",
