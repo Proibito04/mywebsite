@@ -1,5 +1,5 @@
 ---
-import ArrowUpRight from "lucide-astro/ArrowUpRight";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
 import type {
   EvidenceCategory,
   EvidenceItem,
@@ -16,7 +16,7 @@ const categories: EvidenceCategory[] = ["build", "break", "operate", "lead"];
 ---
 
 <div class="evidence-explorer" data-evidence-explorer>
-  <div class="evidence-tabs" role="tablist" aria-label="Evidence categories">
+  <div class="evidence-tabs" role="tablist" aria-label={labels.categories} hidden>
     {
       categories.map((category, index) => (
         <button
@@ -29,8 +29,7 @@ const categories: EvidenceCategory[] = ["build", "break", "operate", "lead"];
           tabindex={index === 0 ? 0 : -1}
           data-evidence-tab={category}
         >
-          <span>{labels[category]}</span>
-          <span aria-hidden="true"> / 0{index + 1}</span>
+          {labels[category]}
         </button>
       ))
     }
@@ -42,10 +41,10 @@ const categories: EvidenceCategory[] = ["build", "break", "operate", "lead"];
         <section
           class="evidence-panel"
           id={`evidence-panel-${category}`}
-          role="tabpanel"
-          aria-labelledby={`evidence-tab-${category}`}
+          aria-labelledby={`evidence-heading-${category}`}
           data-evidence-panel={category}
         >
+          <h3 class="evidence-panel-heading" id={`evidence-heading-${category}`}>{labels[category]}</h3>
           <div class="evidence-grid">
             {items
               .filter((item) => item.category === category)
@@ -60,9 +59,9 @@ const categories: EvidenceCategory[] = ["build", "break", "operate", "lead"];
                     {category.slice(0, 2).toUpperCase()}_{String(index + 1).padStart(2, "0")}
                   </span>
                   <p class="eyebrow">{item.eyebrow}</p>
-                  <h3>{item.title}</h3>
+                  <h4>{item.title}</h4>
                   <p>{item.summary}</p>
-                  <ul class="tags" aria-label="Technologies and qualities">
+                  <ul class="tags" aria-label={labels.tags}>
                     {item.tags.map((tag) => <li>{tag}</li>)}
                   </ul>
                   {item.href && (
@@ -90,14 +89,20 @@ const categories: EvidenceCategory[] = ["build", "break", "operate", "lead"];
   function initializeEvidenceExplorer() {
     document.querySelectorAll<HTMLElement>("[data-evidence-explorer]").forEach((explorer) => {
       if (explorer.dataset.initialized === "true") return;
-      explorer.dataset.initialized = "true";
-
+      const tablist = explorer.querySelector<HTMLElement>('[role="tablist"]');
       const tabs = Array.from(
         explorer.querySelectorAll<HTMLButtonElement>("[data-evidence-tab]"),
       );
       const panels = Array.from(
         explorer.querySelectorAll<HTMLElement>("[data-evidence-panel]"),
       );
+      if (!tablist || !tabs[0]) return;
+
+      panels.forEach((panel) => {
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", `evidence-tab-${panel.dataset.evidencePanel}`);
+        panel.tabIndex = 0;
+      });
 
       const activate = (tab: HTMLButtonElement, focus = false) => {
         const category = tab.dataset.evidenceTab;
@@ -132,7 +137,9 @@ const categories: EvidenceCategory[] = ["build", "break", "operate", "lead"];
         });
       });
 
-      if (tabs[0]) activate(tabs[0]);
+      activate(tabs[0]);
+      explorer.dataset.initialized = "true";
+      tablist.hidden = false;
     });
   }
 

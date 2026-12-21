@@ -1,95 +1,65 @@
 ---
-import Menu from "lucide-astro/Menu";
-import Moon from "lucide-astro/Moon";
-import Sun from "lucide-astro/Sun";
+import Layers from "@lucide/astro/icons/layers";
+import Mail from "@lucide/astro/icons/mail";
+import Moon from "@lucide/astro/icons/moon";
+import NotebookPen from "@lucide/astro/icons/notebook-pen";
+import Sun from "@lucide/astro/icons/sun";
+import UserRound from "@lucide/astro/icons/user-round";
+import Logo from "./Logo.astro";
 import type { Locale, ProfileContent } from "../data/profile";
 
 interface Props {
   locale: Locale;
   labels: ProfileContent["nav"];
   currentPath: string;
+  alternatePath?: string;
 }
 
-const { locale, labels, currentPath } = Astro.props;
+const { locale, labels, currentPath, alternatePath } = Astro.props;
 const prefix = locale === "it" ? "/it" : "";
+const home = prefix || "/";
 const normalizedPath =
   currentPath.length > 1 ? currentPath.replace(/\/$/, "") : currentPath;
-const alternateHref =
-  normalizedPath === "/cv"
-    ? "/it/cv"
-    : normalizedPath === "/it/cv"
-      ? "/cv"
-      : locale === "it"
-        ? "/"
-        : "/it";
+const alternateHome = locale === "it" ? "/" : "/it";
+const alternateBlog = locale === "it" ? "/blog" : "/it/blog";
+const alternateHref = alternatePath ?? (normalizedPath.startsWith(`${prefix}/blog/`) ? alternateBlog : alternateHome);
 const alternateLabel = locale === "it" ? "EN" : "IT";
 
+// One list for both layouts: a text menu at the top on wide screens,
+// an icon bar at the bottom on narrow ones. `short` is the icon bar's label.
 const navItems = [
-  { href: prefix || "/", label: labels.home, match: locale === "it" ? ["/it"] : ["/"] },
-  { href: "/notes", label: labels.notes, match: ["/notes"] },
-  { href: "/writeups", label: labels.writeups, match: ["/writeups"] },
-  { href: `${prefix}/cv`, label: labels.cv, match: [`${prefix}/cv`] },
+  { href: `${prefix}/projects`, label: labels.projects, icon: Layers, page: true },
+  { href: "/notes", label: labels.notes, icon: NotebookPen, page: true },
+  { href: `${prefix}/cv`, label: labels.cv, short: labels.cvShort, icon: UserRound, page: true },
+  { href: `${home}#hire`, label: labels.contact, short: labels.contactShort, icon: Mail },
 ];
 
-const isActive = (matches: string[]) =>
-  matches.some((path) =>
-    path === "/" || path === "/it"
-      ? normalizedPath === path
-      : normalizedPath === path || normalizedPath.startsWith(`${path}/`),
-  );
+const isActive = (item: (typeof navItems)[number]) =>
+  item.page && (normalizedPath === item.href || normalizedPath.startsWith(`${item.href}/`));
 ---
 
 <header class="site-header" data-site-header>
-  <nav class="top-nav shell" aria-label="Primary navigation">
-    <a class="brand" href={prefix || "/"} aria-label={`Edoardo Balzano — ${labels.home}`}>
-      <span class="brand-mark" aria-hidden="true">EB</span>
-      <span class="brand-copy">
-        <strong>Edoardo Balzano</strong>
-        <small>infrastructure / security</small>
-      </span>
+  <nav class="top-nav shell" aria-label={locale === "it" ? "Navigazione principale" : "Primary navigation"}>
+    <a class="brand" href={home} aria-label={`Edoardo Balzano — ${labels.home}`}>
+      <Logo />
     </a>
 
-    <div class="desktop-nav">
-      <ul class="nav-links">
-        {
-          navItems.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                aria-current={isActive(item.match) ? "page" : undefined}
-              >
-                {item.label}
+    <ul class="nav-links">
+      {
+        navItems.map((item, index) => {
+          const Icon = item.icon;
+          return (
+            <li style={`--i: ${index}`}>
+              <a href={item.href} aria-current={isActive(item) ? "page" : undefined}>
+                <Icon class="nav-icon" size={22} stroke-width={1.75} aria-hidden="true" />
+                <span class:list={["nav-label", { "nav-label-full": item.short }]}>{item.label}</span>
+                {item.short && <span class="nav-label nav-label-short">{item.short}</span>}
               </a>
             </li>
-          ))
-        }
-        <li><a href="mailto:edoardo@edoardobalzano.com">{labels.contact}</a></li>
-      </ul>
-    </div>
-
-    <details class="nav-disclosure">
-      <summary aria-label={labels.menu}>
-        <Menu size={20} aria-hidden="true" />
-        <span>{labels.menu}</span>
-      </summary>
-      <div class="nav-panel">
-        <ul class="nav-links">
-          {
-            navItems.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  aria-current={isActive(item.match) ? "page" : undefined}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))
-          }
-          <li><a href="mailto:edoardo@edoardobalzano.com">{labels.contact}</a></li>
-        </ul>
-      </div>
-    </details>
+          );
+        })
+      }
+    </ul>
 
     <div class="nav-tools">
       <a class="locale-switch" href={alternateHref} hreflang={locale === "it" ? "en" : "it"}>
@@ -99,8 +69,8 @@ const isActive = (matches: string[]) =>
         </span>
       </a>
       <button class="theme-toggle js-only" type="button" data-theme-toggle aria-label={labels.theme}>
-        <Sun class="theme-icon-light" size={17} aria-hidden="true" />
-        <Moon class="theme-icon-dark" size={17} aria-hidden="true" />
+        <Sun class="theme-icon-light" size={19} stroke-width={1.75} aria-hidden="true" />
+        <Moon class="theme-icon-dark" size={19} stroke-width={1.75} aria-hidden="true" />
       </button>
     </div>
   </nav>
@@ -108,11 +78,6 @@ const isActive = (matches: string[]) =>
 
 <script>
   const setupNavigation = () => {
-    const disclosure = document.querySelector<HTMLDetailsElement>(".nav-disclosure");
-    disclosure?.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => disclosure.removeAttribute("open"));
-    });
-
     const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
     toggle?.addEventListener("click", () => {
       const root = document.documentElement;
@@ -120,6 +85,13 @@ const isActive = (matches: string[]) =>
       root.dataset.theme = next;
       localStorage.setItem("color-theme", next);
     });
+
+    // The header is stuck once its top strip has scrolled away.
+    const header = document.querySelector<HTMLElement>("[data-site-header]");
+    if (!header) return;
+    const update = () => header.toggleAttribute("data-stuck", window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
   };
 
   setupNavigation();

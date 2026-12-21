@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { writeupLoader } from "./utils/writeupLoader";
 
 
 const notes = defineCollection({
@@ -15,8 +16,9 @@ const notes = defineCollection({
 });
 
 const writeups = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/writeups' }),
-  schema: z.object({
+  loader: writeupLoader(),
+  schema: ({ image }) => z.object({
+    images: z.record(z.string(), image()),
     name: z.string(),
     starting_date: z.date(),
     modified: z.date(),
@@ -29,4 +31,22 @@ const writeups = defineCollection({
   }),
 });
 
-export const collections = { notes, writeups };
+const blog = defineCollection({
+  loader: glob({
+    base: "./src/content/blog",
+    pattern: "**/*.md",
+    generateId: ({ data }) => `${data.locale}/${data.slug}`,
+  }),
+  schema: z.object({
+    locale: z.enum(["en", "it"]),
+    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    title: z.string(),
+    description: z.string(),
+    pubDate: z.date(),
+    category: z.string(),
+    featured: z.boolean().default(false),
+    references: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
+  }),
+});
+
+export const collections = { notes, writeups, blog };

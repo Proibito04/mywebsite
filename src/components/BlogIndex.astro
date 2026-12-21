@@ -1,0 +1,36 @@
+---
+import { profiles, type Locale } from "../data/profile";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { blogIndexPath, getBlogPosts } from "../utils/blog";
+import BlogFeed from "./BlogFeed.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const labels = profiles[locale].blog;
+const posts = await getBlogPosts(locale);
+---
+
+<BaseLayout
+  title={labels.indexTitle}
+  description={labels.indexIntro}
+  locale={locale}
+  canonicalPath={blogIndexPath(locale)}
+  alternatePath={blogIndexPath(locale === "it" ? "en" : "it")}
+>
+  <div class="shell journal">
+    <header class="listing-head">
+      <h1>{labels.indexTitle}</h1>
+      <p>{labels.indexIntro}</p>
+    </header>
+    <BlogFeed posts={posts} locale={locale} />
+  </div>
+</BaseLayout>
+
+<style>
+  .journal {
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(4rem, 9vw, 7rem);
+  }
+</style>

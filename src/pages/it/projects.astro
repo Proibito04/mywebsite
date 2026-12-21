@@ -1,0 +1,17 @@
+---
+import ProjectsPage from "../../components/ProjectsPage.astro";
+import { profiles } from "../../data/profile";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const content = profiles.it;
+---
+
+<BaseLayout
+  title={content.projectsPage.metaTitle}
+  description={content.projectsPage.metaDescription}
+  locale="it"
+  canonicalPath="/it/projects"
+  alternatePath="/projects"
+>
+  <ProjectsPage content={content} />
+</BaseLayout>

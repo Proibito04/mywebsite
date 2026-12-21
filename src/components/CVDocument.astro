@@ -1,8 +1,7 @@
 ---
-import Download from "lucide-astro/Download";
-import ExternalLink from "lucide-astro/ExternalLink";
-import FileText from "lucide-astro/FileText";
-import Printer from "lucide-astro/Printer";
+import Download from "@lucide/astro/icons/download";
+import ExternalLink from "@lucide/astro/icons/external-link";
+import Printer from "@lucide/astro/icons/printer";
 import type { ProfileContent } from "../data/profile";
 import { socialLinks } from "../data/profile";
 
@@ -70,9 +69,6 @@ const { cv } = content;
       </a>
       <a href={socialLinks.htb} target="_blank" rel="noopener noreferrer">
         <ExternalLink size={13} aria-hidden="true" /> {cv.credentialHtbLabel}
-      </a>
-      <a href="/writeups">
-        <FileText size={14} aria-hidden="true" /> {cv.credentialWriteupsLabel}
       </a>
     </div>
   </section>

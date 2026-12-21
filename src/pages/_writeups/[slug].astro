@@ -1,0 +1,109 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import ASTCodeBlock from "@/components/ASTCodeBlock.astro";
+import ImgWriteup from "@/components/ImgWriteup.astro";
+
+import { parseMarkdownToNodes } from "../../utils/markdown";
+
+export async function getStaticPaths() {
+  const writeups = (await getCollection("writeups")).filter(
+    (entry) => !entry.data.private,
+  );
+  return writeups.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { headings } = await render(entry);
+
+// Use the utility function to get the nodes
+const nodes = await parseMarkdownToNodes(entry.body ?? "");
+
+const createdDate = new Date(entry.data.created).toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const modifiedDate = entry.data.modified
+  ? new Date(entry.data.modified).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
+  : null;
+---
+
+<BaseLayout title={entry.data.name} locale={entry.data.lang}>
+  <div class="content-shell writeup-shell">
+  <a class="back-link" href="/writeups">
+    <ArrowLeft size={18} stroke-width={1.75} aria-hidden="true" /> Writeups
+  </a>
+
+  <div class="flex flex-col lg:flex-row gap-8 items-start">
+    <div class="w-full grow min-w-0">
+      <header class="writeup-head">
+        <h1>{entry.data.name}</h1>
+        <div class="writeup-meta">
+          {entry.data.difficulty && <span class="capitalize">{entry.data.difficulty}</span>}
+          <span>{createdDate}</span>
+          {modifiedDate && <span>Updated {modifiedDate}</span>}
+          {
+            entry.data.machine_link && (
+              <a class="text-link" href={entry.data.machine_link} target="_blank" rel="noopener noreferrer">
+                Machine <ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" />
+              </a>
+            )
+          }
+        </div>
+        {
+          entry.data.tags.length > 0 && (
+            <ul class="tags">{entry.data.tags.map((tag) => <li>{tag}</li>)}</ul>
+          )
+        }
+      </header>
+
+      <article
+        class="prose-lg max-w-none text-off-white reader-card writeup-reader
+        prose-a:text-sage-green"
+      >
+        {
+          nodes.map((node) => {
+            if (node.type === "code") {
+              return (
+                <ASTCodeBlock
+                  lang={node.lang ?? ""}
+                  code={node.content}
+                />
+              );
+            }
+
+            if (node.type == "obsidian-image") {
+              return (
+                <ImgWriteup
+                  image={entry.data.images[node.filename]}
+                  nameWriteup={entry.data.name}
+                />
+              );
+            }
+
+            if (node.type === "html") {
+              return <Fragment set:html={node.content} />;
+            }
+            return null;
+          })
+        }
+      </article>
+    </div>
+
+    <div class="hidden lg:block w-64 shrink-0 sticky top-8">
+      <TableOfContents headings={headings} />
+    </div>
+  </div>
+  </div>
+</BaseLayout>

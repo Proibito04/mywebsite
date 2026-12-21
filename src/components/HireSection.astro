@@ -1,0 +1,421 @@
+---
+import Mail from "@lucide/astro/icons/mail";
+import Pause from "@lucide/astro/icons/pause";
+import Play from "@lucide/astro/icons/play";
+import { business, type ProfileContent } from "../data/profile";
+import { arcade } from "../utils/arcadeGeometry";
+
+interface Props {
+  copy: ProfileContent["landing"]["hire"];
+}
+
+const { copy } = Astro.props;
+
+// Static drawing of the same arcade, for no JavaScript or no WebGL.
+const project = (x: number, y: number, z: number) => {
+  const scale = (600 * arcade.focal) / z;
+  return `${(400 + (x - arcade.eye.x) * scale).toFixed(1)} ${(282 - (y - arcade.eye.y) * scale).toFixed(1)}`;
+};
+const arches = Array.from({ length: 9 }, (_, i) => {
+  const z = 2.6 + i * arcade.bay;
+  const { halfWidth: R, springing: H } = arcade;
+  const curve = Array.from({ length: 33 }, (_, k) => {
+    const angle = (Math.PI * k) / 32;
+    return `L${project(-R * Math.cos(angle), H + R * Math.sin(angle), z)}`;
+  }).join("");
+  return { d: `M${project(-R, 0, z)}${curve}L${project(R, 0, z)}`, opacity: 0.8 - i * 0.07 };
+});
+---
+
+<section class="hire" id="hire" aria-labelledby="hire-title" data-hire>
+  <svg class="hire-still" viewBox="0 0 800 600" fill="none" stroke="currentColor" aria-hidden="true">
+    {arches.map(({ d, opacity }) => <path d={d} opacity={opacity} />)}
+  </svg>
+  <canvas class="hire-scene" aria-hidden="true"></canvas>
+  <p class="hire-hint data" aria-hidden="true">{copy.touchHint}</p>
+
+  <div class="hire-copy">
+    <h2 id="hire-title">{copy.title}</h2>
+    <p>{copy.text}</p>
+    <a class="hire-email" href={`mailto:${business.email}`}>
+      <Mail size={18} stroke-width={1.75} aria-hidden="true" /> {business.email}
+    </a>
+    <p class="hire-vat data">{copy.vatLabel} {business.vatNumber}</p>
+  </div>
+
+  <ul class="hire-services">
+    {copy.services.map((service) => (
+      <li data-scene={service.scene}>
+        <span class="hire-progress" aria-hidden="true"></span>
+        <h3>{service.title}</h3>
+        <p>{service.text}</p>
+      </li>
+    ))}
+  </ul>
+
+  <button class="hire-toggle" type="button" hidden data-pause={copy.pause} data-play={copy.play} aria-label={copy.pause}>
+    <Pause class="icon-pause" size={18} stroke-width={1.75} aria-hidden="true" />
+    <Play class="icon-play" size={18} stroke-width={1.75} aria-hidden="true" />
+  </button>
+</section>
+
+<script>
+  import { createArcadeScene, scenes, type Scene } from "../scripts/arcadeScene";
+
+  const secondsPerScene = 8;
+  const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
+
+  function setupHire(section: HTMLElement) {
+    const canvas = section.querySelector<HTMLCanvasElement>(".hire-scene");
+    const toggle = section.querySelector<HTMLButtonElement>(".hire-toggle");
+    const items = [...section.querySelectorAll<HTMLElement>("[data-scene]")];
+    if (!canvas || !toggle) return;
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const arcadeScene = createArcadeScene(canvas, still);
+    if (!arcadeScene) return;
+    section.dataset.live = "";
+
+    if (still) {
+      section.dataset.touched = "";
+      arcadeScene.draw(0);
+      new ResizeObserver(() => {
+        arcadeScene.resize();
+        arcadeScene.draw(0);
+      }).observe(canvas);
+      return;
+    }
+
+    let current = 0;
+    let elapsed = 0;
+    let held = false;
+    let paused = false;
+    let onScreen = false;
+    let frame = 0;
+    let last = 0;
+
+    const activate = (index: number) => {
+      current = index;
+      elapsed = 0;
+      items.forEach((item, i) => item.classList.toggle("is-active", i === index));
+      arcadeScene.show(items[index].dataset.scene as Scene);
+    };
+
+    const tick = (now: number) => {
+      const delta = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      if (!held) {
+        elapsed += delta;
+        if (elapsed >= secondsPerScene) activate((current + 1) % scenes.length);
+      }
+      items[current].style.setProperty("--progress", String(held ? 1 : elapsed / secondsPerScene));
+      arcadeScene.draw(delta);
+      frame = requestAnimationFrame(tick);
+    };
+
+    const update = () => {
+      const running = onScreen && !paused && !document.hidden;
+      if (running && !frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      } else if (!running && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+
+    items.forEach((item, index) => {
+      item.addEventListener("pointerenter", (event) => {
+        if (index !== current) activate(index);
+        held = event.pointerType === "mouse";
+      });
+      item.addEventListener("pointerleave", () => {
+        if (held) elapsed = 0;
+        held = false;
+      });
+    });
+
+    section.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse") return;
+      const box = section.getBoundingClientRect();
+      arcadeScene.look(
+        ((event.clientX - box.left) / box.width - 0.5) * 1.1,
+        (0.5 - (event.clientY - box.top) / box.height) * 0.6,
+      );
+    });
+
+    // A finger looks around by dragging sideways; up and down still scrolls the page.
+    let drag: { id: number; x: number; y: number } | null = null;
+    let dragged = false;
+    canvas.addEventListener("pointerdown", (event) => {
+      dragged = false;
+      if (event.pointerType !== "mouse") drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== drag?.id) return;
+      const x = (event.clientX - drag.x) / canvas.clientWidth;
+      const y = (event.clientY - drag.y) / canvas.clientHeight;
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 8) {
+        dragged = true;
+        section.dataset.touched = "";
+      }
+      arcadeScene.look(clamp(-x * 3.2, 1.5), clamp(y * 1.6, 0.6));
+    });
+    const release = (event: PointerEvent) => {
+      if (event.pointerId !== drag?.id) return;
+      drag = null;
+      arcadeScene.look(0, 0);
+    };
+    canvas.addEventListener("pointerup", release);
+    canvas.addEventListener("pointercancel", release);
+
+    // A tap or a click strikes the stone at that point.
+    canvas.addEventListener("click", (event) => {
+      if (dragged || paused) return;
+      section.dataset.touched = "";
+      const box = canvas.getBoundingClientRect();
+      const index = items.findIndex((item) => item.dataset.scene === "test");
+      if (index !== current) activate(index);
+      elapsed = 0;
+      arcadeScene.strikeAt((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
+    });
+
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      toggle.classList.toggle("is-paused", paused);
+      toggle.setAttribute("aria-label", (paused ? toggle.dataset.play : toggle.dataset.pause) ?? "");
+      update();
+    });
+
+    canvas.addEventListener("webglcontextlost", () => {
+      paused = true;
+      toggle.hidden = true;
+      delete section.dataset.live;
+      update();
+    });
+
+    activate(0);
+    new ResizeObserver(() => {
+      arcadeScene.resize();
+      arcadeScene.draw(0);
+    }).observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      update();
+    }).observe(section);
+    document.addEventListener("visibilitychange", update);
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-hire]").forEach(setupHire);
+</script>
+
+<style>
+  .hire {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: min(calc(100svh - 4rem), 62rem);
+    overflow: hidden;
+    background: var(--wall);
+    color: var(--wall-ink);
+    isolation: isolate;
+  }
+
+  .hire-scene,
+  .hire-still {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hire-scene {
+    touch-action: pan-y;
+  }
+
+  .hire-hint {
+    position: absolute;
+    top: 1.85rem;
+    right: calc(max(var(--gutter) - 0.75rem, 0.5rem) + 3rem);
+    display: none;
+    margin: 0;
+    padding: 0.1rem 0.5rem;
+    background: var(--wall);
+    color: var(--wall-ink);
+    pointer-events: none;
+    transition: opacity 400ms ease;
+  }
+
+  .hire[data-touched] .hire-hint {
+    opacity: 0;
+  }
+
+  .hire-still {
+    left: auto;
+    width: 56%;
+    height: 78%;
+    color: var(--salvia);
+  }
+
+  .hire:not([data-live]) .hire-scene,
+  .hire[data-live] .hire-still {
+    display: none;
+  }
+
+  .hire-copy {
+    align-self: center;
+    width: min(100%, 48%);
+    padding: clamp(2.5rem, 5vw, 4.5rem) 0 clamp(2rem, 3.4vw, 3rem) max(var(--gutter), (100vw - 84rem) / 2);
+  }
+
+  h2 {
+    font-size: clamp(2.25rem, 4.4vw, 4.25rem);
+    line-height: 1.075;
+    text-wrap: balance;
+  }
+
+  .hire-copy h2 + p {
+    max-width: 28em;
+    margin: 1.5rem 0 0;
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    text-wrap: pretty;
+  }
+
+  .hire-email {
+    display: inline-flex;
+    max-width: 100%;
+    margin-top: 2rem;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: 0 1.5rem;
+    gap: 0.75rem;
+    background: var(--carta);
+    color: var(--bosco);
+    font-size: 1.125rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 160ms ease;
+  }
+
+  .hire-email:hover {
+    background: var(--salvia);
+  }
+
+  .hire-email:focus-visible {
+    outline-color: var(--carta);
+  }
+
+  .hire-vat {
+    margin: 1.5rem 0 0;
+    color: var(--wall-muted);
+  }
+
+  .hire-services {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    max-width: calc(84rem + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 0 var(--gutter) clamp(2rem, 3.4vw, 3rem);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    list-style: none;
+  }
+
+  .hire-services li {
+    position: relative;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--wall-line);
+  }
+
+  .hire-progress {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: var(--ottone);
+  }
+
+  .is-active .hire-progress {
+    transform: scaleX(var(--progress, 0));
+  }
+
+  .hire-services h3 {
+    font-size: 1.5rem;
+  }
+
+  .hire-services p {
+    max-width: 26em;
+    margin: 0.75rem 0 0;
+    color: var(--wall-muted);
+    text-wrap: pretty;
+  }
+
+  .hire-toggle {
+    position: absolute;
+    top: 1.25rem;
+    right: max(calc(var(--gutter) - 0.75rem), 0.5rem);
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--wall-ink);
+    cursor: pointer;
+  }
+
+  .hire-toggle[hidden],
+  .hire-toggle .icon-play,
+  .hire-toggle.is-paused .icon-pause {
+    display: none;
+  }
+
+  .hire-toggle.is-paused .icon-play {
+    display: block;
+  }
+
+  @media (max-width: 960px) {
+    .hire {
+      grid-template-rows: none;
+      min-height: 0;
+    }
+
+    .hire-scene,
+    .hire-still {
+      position: relative;
+      width: 100%;
+      height: clamp(18rem, 78vw, 32rem);
+    }
+
+    .hire-copy {
+      width: 100%;
+      padding: 0.5rem var(--gutter) 3rem;
+    }
+  }
+
+  @media (hover: none) {
+    .hire[data-live] .hire-hint {
+      display: block;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .hire-services {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 420px) {
+    .hire-email {
+      width: 100%;
+      justify-content: center;
+      padding-inline: 0.5rem;
+      font-size: clamp(0.9375rem, 4.6vw, 1.0625rem);
+    }
+  }
+</style>

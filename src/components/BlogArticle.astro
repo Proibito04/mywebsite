@@ -1,0 +1,165 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import ArrowLeft from "@lucide/astro/icons/arrow-left";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import { profiles } from "../data/profile";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { blogIndexPath, blogPostPath } from "../utils/blog";
+import BlogPostMeta from "./BlogPostMeta.astro";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  alternatePath?: string;
+}
+
+const { post, alternatePath } = Astro.props;
+const { locale, title, description, references } = post.data;
+const labels = profiles[locale].blog;
+const { Content } = await render(post);
+---
+
+<BaseLayout title={title} description={description} locale={locale} pageClass="blog-article"
+  canonicalPath={blogPostPath(post)} alternatePath={alternatePath} publishedAt={post.data.pubDate}>
+  <div class="shell article-shell">
+    <a class="back-link" href={blogIndexPath(locale)}>
+      <ArrowLeft size={18} stroke-width={1.75} aria-hidden="true" /> {labels.backToBlog}
+    </a>
+    <article>
+      <header class="article-head">
+        <BlogPostMeta post={post} />
+        <h1>{title}</h1>
+        <p class="article-deck">{description}</p>
+      </header>
+      <div class="article-layout">
+        <div class="article-copy prose">
+          <Content />
+        </div>
+        {references.length > 0 && (
+          <aside class="article-references" aria-labelledby="references-title">
+            <h2 id="references-title">{labels.references}</h2>
+            <ul>
+              {references.map(ref => (
+                <li>
+                  <a href={ref.href}>
+                    <span>{ref.label}</span>
+                    <ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-shell {
+    max-width: calc(66rem + 2 * var(--gutter));
+    padding-block: clamp(1.5rem, 4vw, 3rem) clamp(4rem, 9vw, 7rem);
+  }
+
+  .article-head {
+    padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  h1 {
+    max-width: 16em;
+    margin-block: 1rem 1.5rem;
+    font-size: clamp(2.25rem, 5.4vw, 4.5rem);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .article-deck {
+    max-width: 34em;
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(1.125rem, 1.7vw, 1.375rem);
+    text-wrap: pretty;
+  }
+
+  .article-layout {
+    display: grid;
+    align-items: start;
+    gap: clamp(2.5rem, 6vw, 6rem);
+    padding-block-start: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .article-copy {
+    min-width: 0;
+    max-width: 36em;
+    font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+
+  .article-copy :global(p) {
+    margin-block: 0 1.15em;
+  }
+
+  .article-copy :global(h2) {
+    margin-block: 1.6em 0.6em;
+    font-size: clamp(1.625rem, 2.8vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .article-copy :global(h3) {
+    margin-block: 1.4em 0.5em;
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .article-copy > :global(:first-child) { margin-top: 0; }
+  .article-copy > :global(:last-child) { margin-bottom: 0; }
+
+  .article-copy :global(pre) {
+    max-width: 100%;
+    overflow: auto;
+  }
+
+  .article-references h2 {
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--ottone);
+    font-size: 1.25rem;
+  }
+
+  .article-references ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-references a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .article-references a:hover {
+    text-decoration: underline;
+  }
+
+  .article-references svg {
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  @media (min-width: 56rem) {
+    .article-layout:has(.article-references) {
+      grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.36fr);
+    }
+  }
+</style>

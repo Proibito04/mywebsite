@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+}
+
+const { locale, category, pubDate } = Astro.props.post.data;
+const date = new Intl.DateTimeFormat(locale === "it" ? "it-IT" : "en-GB", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+}).format(pubDate);
+---
+
+<p class="post-meta">
+  <span>{category}</span>
+  <time datetime={pubDate.toISOString().slice(0, 10)}>{date}</time>
+</p>
+
+<style>
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 1.25rem;
+    margin: 0;
+    color: var(--accent);
+    font-size: 1rem;
+  }
+
+  span {
+    font-weight: 500;
+  }
+
+  time {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0;
+  }
+</style>

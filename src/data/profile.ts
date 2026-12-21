@@ -75,6 +75,19 @@ export interface Project {
   featured?: boolean;
 }
 
+/** A project on the home page and, in full, on the projects page. */
+export interface PortfolioProject {
+  id: string;
+  title: string;
+  context: string;
+  summary: string;
+  story: string[];
+  stack: string[];
+  href: string;
+  /** What happens, in order, when the project is used. */
+  flow?: { title: string; steps: Array<{ title: string; text: string }> };
+}
+
 export interface ProfileContent {
   locale: Locale;
   meta: {
@@ -86,11 +99,22 @@ export interface ProfileContent {
   nav: {
     home: string;
     notes: string;
-    writeups: string;
     cv: string;
+    projects: string;
     contact: string;
-    menu: string;
+    cvShort: string;
+    contactShort: string;
     theme: string;
+  };
+  blog: {
+    indexTitle: string;
+    indexIntro: string;
+    morePosts: string;
+    readPost: string;
+    references: string;
+    backToBlog: string;
+    homeTitle: string;
+    viewAll: string;
   };
   hero: {
     kicker: string;
@@ -99,9 +123,29 @@ export interface ProfileContent {
     availability: string;
     primaryAction: string;
     cvAction: string;
-    contactAction: string;
-    graphicLabel: string;
   };
+  landing: {
+    photoAlt: string;
+    projectsTitle: string;
+    projectAction: string;
+    projects: PortfolioProject[];
+    underLoad: { label: string; title: string; text: string; drawingAlt: string };
+    work: { title: string; text: string };
+    library: { title: string; intro: string; action: string };
+    aboutTitle: string;
+    hire: {
+      action: string;
+      title: string;
+      text: string;
+      touchHint: string;
+      vatLabel: string;
+      pause: string;
+      play: string;
+      services: Array<{ scene: "build" | "test" | "scan"; title: string; text: string }>;
+    };
+    contactTitle: string;
+  };
+  projectsPage: { metaTitle: string; metaDescription: string; intro: string };
   home: {
     proofKicker: string;
     proofTitle: string;
@@ -135,7 +179,7 @@ export interface ProfileContent {
     openCertificate: string;
     downloadCertificate: string;
   };
-  explorerLabels: Record<EvidenceCategory, string>;
+  explorerLabels: Record<EvidenceCategory | "categories" | "tags", string>;
   evidence: EvidenceItem[];
   projects: Project[];
   externalProfiles: ExternalProfile[];
@@ -186,6 +230,7 @@ export interface ProfileContent {
 }
 
 const links = {
+  toro: "https://github.com/Proibito04/toro",
   ctfHammer: "https://github.com/CTFHammer",
   malware: "https://github.com/Proibito04/project_malware",
   aquaSecure: "https://github.com/Proibito04/AquaSecure",
@@ -255,24 +300,153 @@ export const profiles: Record<Locale, ProfileContent> = {
     nav: {
       home: "Home",
       notes: "Notes",
-      writeups: "Writeups",
-      cv: "About / CV",
-      contact: "Contact",
-      menu: "Open navigation",
+      cv: "About & CV",
+      projects: "Projects",
+      contact: "Work with me",
+      cvShort: "CV",
+      contactShort: "Contact",
       theme: "Switch color theme",
     },
+    blog: {
+      indexTitle: "Project journal",
+      indexIntro: "Notes from my work in security engineering, with the code and references behind each project.",
+      morePosts: "Project notes",
+      readPost: "Read article",
+      references: "References",
+      backToBlog: "Back to the blog",
+      homeTitle: "From the blog",
+      viewAll: "All articles",
+    },
     hero: {
-      kicker: "Computer Science × Infrastructure Security",
-      title: "I build, break, and operate systems to understand how to secure them.",
+      kicker: "Freelance security engineer",
+      title: "I build systems and put them to the test.",
       introduction:
-        "I’m Edoardo Balzano, a University of Turin Computer Science graduate and MSc Cybersecurity student at Politecnico di Torino. My work sits where Linux, containers, networks, and practical attack/defense meet.",
-      availability:
-        "Currently in Turin, completing my MSc in Cybersecurity · Open to security and infrastructure opportunities",
+        "I’m a cybersecurity master’s student at Politecnico di Torino. In my lab, I work with Linux, networks and containers to learn how to protect the services I run.",
+      availability: "Turin, Italy",
       primaryAction: "Explore my work",
       cvAction: "Read my CV",
-      contactAction: "Get in touch",
-      graphicLabel:
-        "Animated infrastructure path from exposed traffic through analysis and containerized services",
+    },
+    landing: {
+      photoAlt: "A long stone arcade in low sun, its arches receding above a row of dark green shutters",
+      projectsTitle: "Projects",
+      projectAction: "About the project",
+      projects: [
+        {
+          id: "toro",
+          title: "Toro",
+          context: "Personal assistant, in development",
+          summary:
+            "I built an assistant that I host myself. It connects the messages I receive to my notes, reminders and code.",
+          story: [
+            "Work reaches me in chats, while my notes, reminders and code live somewhere else. Toro connects the two, and it runs on a machine I control.",
+            "I use it from a private Telegram bot, and other tools can connect to it through a REST API or MCP. I’m also building a native Android app with a reminders widget.",
+            "Toro reads personal data, so by default it only listens on the machine it runs on. An assistant connected over MCP can propose an action, but it can’t approve one.",
+          ],
+          stack: ["TypeScript", "Fastify", "SQLite", "MCP", "Telegram", "CalDAV", "Kotlin", "Jetpack Compose"],
+          href: links.toro,
+          flow: {
+            title: "From a message to a reply",
+            steps: [
+              { title: "A message arrives", text: "Someone reports a bug in a project’s WhatsApp group." },
+              { title: "Toro flags it", text: "It alerts me on Telegram and suggests a coding task." },
+              { title: "I decide", text: "I edit the request, start the work and follow it." },
+              { title: "I reply", text: "I review the draft before it goes to the sender." },
+            ],
+          },
+        },
+        {
+          id: "ctf-hammer",
+          title: "CTF Hammer",
+          context: "Bachelor’s thesis",
+          summary:
+            "I built a single interface for capturing and reviewing network traffic in Attack/Defense competitions.",
+          story: [
+            "During CyberChallenge practice, I wanted to follow an HTTP conversation without moving back and forth between capture files. CTF Hammer collects the captures, rebuilds the conversations with tshark and shows them in one web interface.",
+            "Under heavy traffic, transferring the captures over SSH used the same network the team needed for its services. I kept the prototype out of the national final for that reason.",
+          ],
+          stack: ["Flask", "SvelteKit", "tshark", "MongoDB", "RabbitMQ", "Celery", "Docker Compose"],
+          href: links.ctfHammer,
+        },
+        {
+          id: "malware-analyzer",
+          title: "HTA & JAR analyzer",
+          context: "Security tooling",
+          summary:
+            "I wrote a Python tool that inspects HTA and JAR files and shows which rule led to each finding.",
+          story: [
+            "An HTML application and a Java archive have very different structures. I wanted to ask the same questions of both: what did the tool find, and which rule led to its assessment?",
+            "Feature extraction is separate from classification, so I can check the evidence before I read the result. An assessment from a language model is optional and stays apart from the rules.",
+          ],
+          stack: ["Python", "BeautifulSoup", "javap"],
+          href: links.malware,
+        },
+        {
+          id: "aquasecure",
+          title: "AquaSecure",
+          context: "Team coursework, Istanbul",
+          summary:
+            "With my team at Sabancı University, I studied network isolation in a simulated water treatment plant.",
+          story: [
+            "My team at Sabancı University built a simulation of a water treatment plant. We wanted to know which parts of the plant a web application could reach.",
+            "We separated the services with Docker networks, then followed a request from the web interface to an unauthorized Modbus command. Everything ran in the simulated environment.",
+          ],
+          stack: ["Docker", "Modbus", "SQL injection", "SSRF"],
+          href: links.aquaSecure,
+        },
+      ],
+      underLoad: {
+        label: "Under load",
+        title: "Why I left CTF Hammer out of the final",
+        text:
+          "In practice, I could review competition traffic on a single screen. But under heavy load, transferring the data risked saturating the network link of the machine we had to defend. I left the prototype out of the final.",
+        drawingAlt:
+          "Drawing of a masonry arch loaded on one side. The line of thrust bends until it touches the edges of the stone.",
+      },
+      work: {
+        title: "What I do",
+        text:
+          "I build software and security infrastructure with IMHTP and Produce. I’m also working on my thesis with Inria as part of my MSc in Cybersecurity.",
+      },
+      library: {
+        title: "What I’m learning",
+        intro: "Concepts I write down as I study them, in the language I wrote them in.",
+        action: "All notes",
+      },
+      aboutTitle: "About me",
+      hire: {
+        action: "Work with me",
+        title: "Got a system to protect? Email me.",
+        text:
+          "I work as a freelancer on infrastructure, applications and custom tools. Tell me what you run and what worries you, and we’ll start from there.",
+        touchHint: "Tap or drag the arcade",
+        vatLabel: "Italian VAT no.",
+        pause: "Pause animation",
+        play: "Play animation",
+        services: [
+          {
+            scene: "build",
+            title: "I build",
+            text: "Linux and Docker infrastructure with isolated networks, private access, and services exposed only where they need to be.",
+          },
+          {
+            scene: "test",
+            title: "I test",
+            text: "With your authorization, I check how far an outside request can get. Then I explain what to fix, starting with the most serious risk.",
+          },
+          {
+            scene: "scan",
+            title: "I analyze",
+            text: "Custom tools, in Python and on the web, for reading network traffic and inspecting suspicious files.",
+          },
+        ],
+      },
+      contactTitle: "Open to projects and security engineering roles",
+    },
+    projectsPage: {
+      metaTitle: "Projects",
+      metaDescription:
+        "Projects by Edoardo Balzano: Toro, a self-hosted personal assistant, CTF Hammer, an HTA and JAR analyzer, and AquaSecure.",
+      intro: "The problem each project started from, how I approached it, and the code.",
     },
     home: {
       proofKicker: "Evidence, not adjectives",
@@ -316,6 +490,8 @@ export const profiles: Record<Locale, ProfileContent> = {
       downloadCertificate: "Download original PDF",
     },
     explorerLabels: {
+      categories: "Evidence categories",
+      tags: "Technologies and skills",
       build: "Build",
       break: "Break",
       operate: "Operate",
@@ -699,24 +875,153 @@ export const profiles: Record<Locale, ProfileContent> = {
     nav: {
       home: "Home",
       notes: "Note",
-      writeups: "Writeup",
-      cv: "Profilo / CV",
-      contact: "Contatti",
-      menu: "Apri navigazione",
+      cv: "Profilo e CV",
+      projects: "Progetti",
+      contact: "Lavora con me",
+      cvShort: "CV",
+      contactShort: "Contatti",
       theme: "Cambia tema colore",
     },
+    blog: {
+      indexTitle: "Diario dei progetti",
+      indexIntro: "Appunti dal mio lavoro nella sicurezza informatica, con il codice e i riferimenti di ogni progetto.",
+      morePosts: "Appunti sui progetti",
+      readPost: "Leggi l’articolo",
+      references: "Riferimenti",
+      backToBlog: "Torna al blog",
+      homeTitle: "Dal blog",
+      viewAll: "Tutti gli articoli",
+    },
     hero: {
-      kicker: "Informatica × Sicurezza infrastrutturale",
-      title: "Costruisco, attacco e gestisco sistemi per capire come proteggerli.",
+      kicker: "Security engineer freelance",
+      title: "Costruisco sistemi e li metto alla prova.",
       introduction:
-        "Sono Edoardo Balzano, laureato in Informatica all’Università di Torino e studente magistrale in Cybersecurity al Politecnico di Torino. Lavoro nel punto d’incontro tra Linux, container, reti e pratica Attack/Defense.",
-      availability:
-        "Attualmente a Torino, sto completando la laurea magistrale in Cybersecurity · Aperto a opportunità in sicurezza e infrastrutture",
+        "Studio Cybersecurity al Politecnico di Torino. Nel mio laboratorio uso Linux, reti e container per capire come proteggere i servizi che gestisco.",
+      availability: "Torino, Italia",
       primaryAction: "Esplora i progetti",
       cvAction: "Leggi il CV",
-      contactAction: "Contattami",
-      graphicLabel:
-        "Percorso infrastrutturale animato dal traffico esposto all’analisi e ai servizi containerizzati",
+    },
+    landing: {
+      photoAlt: "Un lungo portico in pietra nella luce radente, con gli archi in fuga sopra una fila di serrande verde scuro",
+      projectsTitle: "Progetti",
+      projectAction: "Scopri il progetto",
+      projects: [
+        {
+          id: "toro",
+          title: "Toro",
+          context: "Assistente personale, in sviluppo",
+          summary:
+            "Ho costruito un assistente che ospito da me. Collega i messaggi che ricevo a note, promemoria e codice.",
+          story: [
+            "Il lavoro mi arriva in chat, mentre note, promemoria e codice stanno altrove. Toro collega le due parti e gira su una macchina che controllo io.",
+            "Lo uso da un bot Telegram privato, e altri strumenti possono collegarsi tramite API REST o MCP. Sto sviluppando anche un’app Android nativa con un widget per i promemoria.",
+            "Toro legge dati personali, quindi di base ascolta solo sulla macchina su cui gira. Un assistente collegato via MCP può proporre un’azione, ma non può approvarla.",
+          ],
+          stack: ["TypeScript", "Fastify", "SQLite", "MCP", "Telegram", "CalDAV", "Kotlin", "Jetpack Compose"],
+          href: links.toro,
+          flow: {
+            title: "Dal messaggio alla risposta",
+            steps: [
+              { title: "Arriva un messaggio", text: "Qualcuno segnala un problema nel gruppo WhatsApp di un progetto." },
+              { title: "Toro lo nota", text: "Mi avvisa su Telegram e propone un’attività sul codice." },
+              { title: "Decido io", text: "Correggo la richiesta, avvio il lavoro e lo seguo." },
+              { title: "Rispondo", text: "Rileggo la bozza prima che arrivi a chi ha scritto." },
+            ],
+          },
+        },
+        {
+          id: "ctf-hammer",
+          title: "CTF Hammer",
+          context: "Tesi triennale",
+          summary:
+            "Ho riunito in una sola interfaccia la raccolta e l’analisi del traffico di rete nelle gare Attack/Defense.",
+          story: [
+            "Durante gli allenamenti di CyberChallenge volevo seguire una conversazione HTTP senza passare da un file di cattura all’altro. CTF Hammer raccoglie le catture, ricostruisce le conversazioni con tshark e le mostra in un’unica interfaccia web.",
+            "Con il traffico intenso, trasferire le catture via SSH occupava la stessa rete che serviva alla squadra per i suoi servizi. Per questo ho tenuto il prototipo fuori dalla finale nazionale.",
+          ],
+          stack: ["Flask", "SvelteKit", "tshark", "MongoDB", "RabbitMQ", "Celery", "Docker Compose"],
+          href: links.ctfHammer,
+        },
+        {
+          id: "malware-analyzer",
+          title: "Analizzatore HTA e JAR",
+          context: "Strumenti di sicurezza",
+          summary:
+            "Ho scritto in Python uno strumento che esamina file HTA e JAR e mostra quale regola ha portato a ogni risultato.",
+          story: [
+            "Un’applicazione HTML e un archivio Java hanno strutture molto diverse. Volevo fare a entrambi le stesse domande: cosa ha trovato lo strumento, e quale regola ha portato al risultato?",
+            "L’estrazione degli indizi è separata dalla classificazione, così posso controllarli prima di leggere il giudizio. La valutazione di un modello linguistico è facoltativa e resta distinta dalle regole.",
+          ],
+          stack: ["Python", "BeautifulSoup", "javap"],
+          href: links.malware,
+        },
+        {
+          id: "aquasecure",
+          title: "AquaSecure",
+          context: "Progetto di gruppo, Istanbul",
+          summary:
+            "Con il mio gruppo alla Sabancı University ho studiato l’isolamento di rete in un impianto simulato per il trattamento dell’acqua.",
+          story: [
+            "Con il mio gruppo alla Sabancı University ho costruito la simulazione di un impianto per il trattamento dell’acqua. Volevamo capire quali parti dell’impianto può raggiungere un’applicazione web.",
+            "Abbiamo separato i servizi con reti Docker, poi abbiamo seguito una richiesta dall’interfaccia web fino a un comando Modbus non autorizzato. Tutto è avvenuto nell’ambiente simulato.",
+          ],
+          stack: ["Docker", "Modbus", "SQL injection", "SSRF"],
+          href: links.aquaSecure,
+        },
+      ],
+      underLoad: {
+        label: "Sotto carico",
+        title: "Perché non ho usato CTF Hammer in finale",
+        text:
+          "In simulazione riuscivo a leggere il traffico di gara in una sola schermata. Ma quando il traffico aumentava, trasferire i dati rischiava di saturare la rete della macchina che dovevamo difendere. In finale il prototipo è rimasto fuori.",
+        drawingAlt:
+          "Disegno di un arco in muratura caricato su un lato. La linea delle pressioni si piega fino a toccare i bordi della pietra.",
+      },
+      work: {
+        title: "Cosa faccio",
+        text:
+          "Sviluppo software e progetto infrastrutture di sicurezza con IMHTP e Produce. Con Inria sto lavorando alla tesi per la laurea magistrale in Cybersecurity.",
+      },
+      library: {
+        title: "Quello che imparo",
+        intro: "I concetti che annoto mentre studio, nella lingua in cui li ho scritti.",
+        action: "Tutte le note",
+      },
+      aboutTitle: "Chi sono",
+      hire: {
+        action: "Lavora con me",
+        title: "Hai un sistema da proteggere? Scrivimi.",
+        text:
+          "Lavoro con partita IVA su infrastrutture, applicazioni e strumenti su misura. Raccontami cosa gestisci e cosa ti preoccupa, e partiamo da lì.",
+        touchHint: "Tocca o trascina il portico",
+        vatLabel: "P. IVA",
+        pause: "Metti in pausa l’animazione",
+        play: "Avvia l’animazione",
+        services: [
+          {
+            scene: "build",
+            title: "Costruisco",
+            text: "Infrastrutture Linux e Docker con reti isolate, accessi privati e servizi esposti solo dove serve.",
+          },
+          {
+            scene: "test",
+            title: "Metto alla prova",
+            text: "Con la tua autorizzazione, verifico fin dove può arrivare una richiesta dall’esterno. Poi ti spiego cosa correggere, partendo dal rischio più serio.",
+          },
+          {
+            scene: "scan",
+            title: "Analizzo",
+            text: "Strumenti su misura, in Python e sul web, per leggere il traffico di rete ed esaminare file sospetti.",
+          },
+        ],
+      },
+      contactTitle: "Disponibile per progetti e ruoli di security engineering",
+    },
+    projectsPage: {
+      metaTitle: "Progetti",
+      metaDescription:
+        "I progetti di Edoardo Balzano: Toro, un assistente personale self-hosted, CTF Hammer, un analizzatore di file HTA e JAR e AquaSecure.",
+      intro: "Il problema da cui è partito ogni progetto, come l’ho affrontato e il codice.",
     },
     home: {
       proofKicker: "Evidenze, non aggettivi",
@@ -760,10 +1065,12 @@ export const profiles: Record<Locale, ProfileContent> = {
       downloadCertificate: "Scarica il PDF originale",
     },
     explorerLabels: {
-      build: "Build",
-      break: "Break",
-      operate: "Operate",
-      lead: "Lead",
+      categories: "Categorie di competenze",
+      tags: "Tecnologie e competenze",
+      build: "Sviluppo",
+      break: "Analisi di sicurezza",
+      operate: "Gestione",
+      lead: "Coordinamento",
     },
     evidence: [
       {
@@ -1133,3 +1440,8 @@ export const profiles: Record<Locale, ProfileContent> = {
 };
 
 export const socialLinks = links;
+
+export const business = {
+  email: "edoardo@edoardobalzano.com",
+  vatNumber: "13506750010",
+};

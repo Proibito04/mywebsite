@@ -1,0 +1,18 @@
+---
+const scriptUrl = import.meta.env.PUBLIC_UMAMI_SCRIPT_URL?.trim();
+const websiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
+const domain = Astro.site?.hostname;
+---
+
+{import.meta.env.PROD && scriptUrl && websiteId && (
+  <script
+    is:inline
+    defer
+    src={scriptUrl}
+    data-website-id={websiteId}
+    data-domains={domain}
+    data-do-not-track="true"
+    data-exclude-search="true"
+    data-exclude-hash="true"
+  />
+)}

@@ -1,0 +1,10 @@
+---
+import BlogArticle from "../../../components/BlogArticle.astro";
+import { getBlogArticlePaths } from "../../../utils/blog";
+
+export async function getStaticPaths() {
+  return getBlogArticlePaths("it");
+}
+---
+
+<BlogArticle {...Astro.props} />

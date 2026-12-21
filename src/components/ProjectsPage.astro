@@ -1,0 +1,289 @@
+---
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import type { ProfileContent } from "../data/profile";
+
+interface Props {
+  content: ProfileContent;
+}
+
+const { landing, projectsPage } = Astro.props.content;
+const [lead, ...others] = landing.projects;
+---
+
+<header class="shell projects-head">
+  <h1>{landing.projectsTitle}</h1>
+  <p>{projectsPage.intro}</p>
+</header>
+
+<article class="lead" id={lead.id} aria-labelledby={`${lead.id}-title`}>
+  <div class="shell lead-body">
+    <div>
+      <h2 id={`${lead.id}-title`}>{lead.title}</h2>
+      <p class="context">{lead.context}</p>
+      <a class="text-link" href={lead.href} target="_blank" rel="noopener noreferrer" aria-label={`GitHub: ${lead.title}`}>
+        GitHub <ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" />
+      </a>
+    </div>
+    <div class="story">
+      {lead.story.map((paragraph) => <p>{paragraph}</p>)}
+      <p class="stack data">{lead.stack.join(", ")}</p>
+    </div>
+  </div>
+
+  {
+    lead.flow && (
+      <section class="shell flow" aria-labelledby={`${lead.id}-flow`} data-flow>
+        <h3 id={`${lead.id}-flow`}>{lead.flow.title}</h3>
+        <ol>
+          {lead.flow.steps.map((step, index) => (
+            <li style={`--i: ${index}`}>
+              <span class="arch" aria-hidden="true" />
+              <div>
+                <h4>{step.title}</h4>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )
+  }
+</article>
+
+<div class="shell others">
+  {
+    others.map((project) => (
+      <article class="project" id={project.id} aria-labelledby={`${project.id}-title`}>
+        <div>
+          <h2 id={`${project.id}-title`}>{project.title}</h2>
+          <p class="context">{project.context}</p>
+          <a class="text-link" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`GitHub: ${project.title}`}>
+            GitHub <ArrowUpRight size={18} stroke-width={1.75} aria-hidden="true" />
+          </a>
+        </div>
+        <div class="story">
+          {project.story.map((paragraph) => <p>{paragraph}</p>)}
+          <p class="stack data">{project.stack.join(", ")}</p>
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<script>
+  // Light crosses the arches once, when they come into view.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("is-lit");
+        observer.unobserve(entry.target);
+      }
+    },
+    { threshold: 0.35 },
+  );
+  document.querySelectorAll("[data-flow]").forEach((flow) => observer.observe(flow));
+</script>
+
+<style>
+  .projects-head {
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2.25rem, 5vw, 4rem);
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .projects-head p {
+    max-width: 30em;
+    margin: 1.25rem 0 0;
+    color: var(--muted);
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+    text-wrap: pretty;
+  }
+
+  .lead {
+    padding-block: clamp(3rem, 7vw, 6rem) 0;
+    overflow: hidden;
+    background: var(--wall);
+    color: var(--wall-ink);
+  }
+
+  .lead-body,
+  .project {
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+  }
+
+  h2 {
+    font-size: clamp(1.875rem, 3vw, 2.75rem);
+    text-wrap: balance;
+  }
+
+  .lead h2 {
+    font-size: clamp(3.25rem, 8vw, 7rem);
+    line-height: 0.95;
+  }
+
+  .context {
+    margin: 0.75rem 0 0.5rem;
+    color: var(--accent);
+  }
+
+  .lead .context {
+    margin-top: 1.25rem;
+    color: var(--wall-muted);
+  }
+
+  .story {
+    max-width: 38em;
+    font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  }
+
+  .story p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .story p + p {
+    margin-top: 1.1em;
+  }
+
+  .story .stack {
+    margin-top: 1.75rem;
+    color: var(--subtle);
+    line-height: 1.7;
+  }
+
+  .lead .stack {
+    color: var(--wall-muted);
+  }
+
+  /* Four bays of an arcade, one for each step */
+  .flow {
+    padding-top: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .flow h3 {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+  }
+
+  .flow ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: clamp(1.75rem, 3vw, 2.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .flow li {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(19rem, 30vw, 25rem);
+    padding: 0 clamp(1rem, 2.2vw, 2rem) clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .arch {
+    position: absolute;
+    inset: 0 -1px 0 0;
+    border: 1px solid var(--wall-line);
+    border-bottom: 0;
+    border-radius: 50vw 50vw 0 0;
+  }
+
+  .arch::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(to top, transparent 12%, color-mix(in srgb, var(--ottone) 34%, transparent));
+    content: "";
+    opacity: 0;
+  }
+
+  .flow li > div {
+    position: relative;
+  }
+
+  .flow h4 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .flow li p {
+    min-height: 4.8em;
+    margin: 0.6rem 0 0;
+    color: var(--wall-muted);
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-lit .arch {
+      animation: arch-line 1500ms calc(250ms + var(--i) * 750ms) ease-in-out both;
+    }
+
+    .is-lit .arch::before {
+      animation: arch-light 1500ms calc(250ms + var(--i) * 750ms) ease-in-out both;
+    }
+  }
+
+  @keyframes arch-line {
+    45% {
+      border-color: var(--ottone);
+    }
+  }
+
+  @keyframes arch-light {
+    45% {
+      opacity: 1;
+    }
+  }
+
+  .others {
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 9vw, 8rem);
+  }
+
+  .project {
+    padding-block: clamp(2.25rem, 4.5vw, 4rem);
+  }
+
+  .project + .project {
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 960px) {
+    .lead-body,
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .flow {
+      padding-bottom: clamp(3rem, 7vw, 6rem);
+    }
+
+    .flow ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+
+    .flow li {
+      align-items: center;
+      min-height: 5.5rem;
+      padding: 0 0 0 5.5rem;
+    }
+
+    .arch {
+      right: auto;
+      width: 3.75rem;
+      border-bottom: 1px solid var(--wall-line);
+    }
+
+    .flow li p {
+      min-height: 0;
+      margin-top: 0.35rem;
+    }
+  }
+</style>

@@ -32,20 +32,20 @@ if (separatorIndex !== -1) {
 ---
 
 <div
-  class="not-prose my-8 overflow-hidden rounded-2xl border border-forest-muted shadow-xl shadow-forest-deep/20 group/mockup bg-code"
+  class="not-prose my-8 overflow-hidden border border-forest-muted group/mockup bg-code"
 >
   <!-- Header: Language & Copy Button -->
   <div
     class="flex items-center justify-between border-b border-forest-muted bg-forest-dark px-4 py-2"
   >
     <span
-      class="text-xs font-mono font-bold uppercase tracking-wider text-sage-green"
+      class="text-sm font-mono text-sage-green"
     >
       {lang}
     </span>
 
     <button
-      class="ast-copy-btn flex items-center gap-1.5 text-xs font-medium text-off-white/70 hover:text-white transition-colors"
+      class="ast-copy-btn flex items-center gap-1.5 text-sm font-medium text-off-white/80 hover:text-off-white transition-colors"
       aria-label="Copy code"
       title="Copy code"
     >
@@ -71,7 +71,7 @@ if (separatorIndex !== -1) {
         <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
         ></path>
       </svg>
-      <span>Copy</span>
+      <span class="text-sm">Copy</span>
     </button>
   </div>
 
@@ -86,8 +86,8 @@ if (separatorIndex !== -1) {
   <!-- Output Section -->
   {
     outputCode && (
-      <details class="group/details mx-2 sm:mx-6 mb-4 mt-2 border rounded-xl bg-forest-muted/40 transition-colors ">
-        <summary class=" force-dark cursor-pointer px-4 py-2 font-mono text-xs font-semibold select-none flex items-center justify-between hover:text-sage-green transition-colors rounded-xl group-open/details:rounded-b-none outline-none">
+      <details class="group/details mx-2 sm:mx-6 mb-4 mt-2 border border-forest-muted bg-forest-dark transition-colors ">
+        <summary class=" force-dark cursor-pointer px-4 py-2 font-mono text-sm select-none flex items-center justify-between hover:text-sage-green transition-colors">
           <span >Output</span>
           <svg
             class="w-4 h-4 transition-transform group-open/details:rotate-180 "
@@ -130,7 +130,7 @@ if (separatorIndex !== -1) {
       if (code) {
         await navigator.clipboard.writeText(code);
         const originalHTML = btn.innerHTML;
-        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="text-sage-green" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="text-sage-green">Copied!</span>`;
+        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="text-sage-green" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="text-sm text-sage-green">Copied!</span>`;
         setTimeout(() => {
           btn.innerHTML = originalHTML;
         }, 2000);
