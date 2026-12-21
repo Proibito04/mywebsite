@@ -1,0 +1,42 @@
+# Umami analytics stack – requires a populated .env (see README.md)
+
+services:
+  db:
+    image: postgres:15-alpine
+    init: true
+    restart: unless-stopped
+    volumes:
+      - umami-db:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing – generate .env first}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  umami:
+    image: ghcr.io/umami-software/umami:3.5.1
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${UMAMI_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgresql://umami:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing}@db:5432/umami
+      APP_SECRET: ${APP_SECRET:?APP_SECRET missing – generate .env first}
+      TWO_FACTOR_ENCRYPTION_KEY: ${TWO_FACTOR_ENCRYPTION_KEY:?TWO_FACTOR_ENCRYPTION_KEY missing – generate .env first}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSo /dev/null http://127.0.0.1:3000/api/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  umami-db:

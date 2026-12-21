@@ -2,3 +2,8 @@ node_modules/
 .astro/
 docs/
 dist/
+
+# Local environment — keep .env.example committed, ignore everything else
+.env
+.env.*
+!.env.example
